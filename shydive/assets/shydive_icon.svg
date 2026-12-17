@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <!-- 1. 云朵背景柔和底晕（全透明画布，无任何白色方形外框） -->
+    <radialGradient id="cloudShadow" gradientUnits="userSpaceOnUse" cx="128" cy="133" r="118">
+      <stop offset="0.62" stop-color="#60A5FA" stop-opacity="0.22"/>
+      <stop offset="0.86" stop-color="#7DD3FC" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#7DD3FC" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- 2. 内层蓝青梦幻柔光渐变（userSpaceOnUse 100% 兼容 Qt5 QSvgRenderer 与浏览器） -->
+    <radialGradient id="cloudOuterBlue" gradientUnits="userSpaceOnUse" cx="128" cy="128" r="96">
+      <stop offset="0" stop-color="#3F8EFF" stop-opacity="0.96"/>
+      <stop offset="0.50" stop-color="#6ECCFF" stop-opacity="0.92"/>
+      <stop offset="0.78" stop-color="#B8EEFF" stop-opacity="0.72"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="cloudMidBlue" gradientUnits="userSpaceOnUse" cx="128" cy="134" r="84">
+      <stop offset="0" stop-color="#2850F5" stop-opacity="0.96"/>
+      <stop offset="0.46" stop-color="#428BFF" stop-opacity="0.92"/>
+      <stop offset="0.78" stop-color="#7CD8FF" stop-opacity="0.65"/>
+      <stop offset="1" stop-color="#C4F1FF" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- 左上方冰青亮光 -->
+    <radialGradient id="cloudCyanTopLeft" gradientUnits="userSpaceOnUse" cx="100" cy="94" r="76">
+      <stop offset="0" stop-color="#A8EEFF" stop-opacity="0.95"/>
+      <stop offset="0.52" stop-color="#5AC1FF" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#5AC1FF" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- 右上方浅冰蓝亮光 -->
+    <radialGradient id="cloudCyanTopRight" gradientUnits="userSpaceOnUse" cx="168" cy="110" r="66">
+      <stop offset="0" stop-color="#8FE5FF" stop-opacity="0.80"/>
+      <stop offset="0.55" stop-color="#4BAEFF" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#4BAEFF" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- 中下部电光钴蓝深晕 -->
+    <radialGradient id="cloudDeepBottom" gradientUnits="userSpaceOnUse" cx="132" cy="154" r="72">
+      <stop offset="0" stop-color="#2B4BFF" stop-opacity="0.95"/>
+      <stop offset="0.48" stop-color="#4075FA" stop-opacity="0.68"/>
+      <stop offset="1" stop-color="#4FA4FF" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- 中心指针内发光晕 -->
+    <radialGradient id="cursorAura" gradientUnits="userSpaceOnUse" cx="128" cy="130" r="54">
+      <stop offset="0" stop-color="#8CE8FF" stop-opacity="0.65"/>
+      <stop offset="1" stop-color="#3B7BFF" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- 中心深海蓝圆润指针线性渐变 -->
+    <linearGradient id="cursorFill" gradientUnits="userSpaceOnUse" x1="94" y1="92" x2="152" y2="176">
+      <stop offset="0" stop-color="#0C60A4"/>
+      <stop offset="0.45" stop-color="#093685"/>
+      <stop offset="1" stop-color="#071264"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 1. 云朵柔光底影 -->
+  <circle cx="128" cy="133" r="118" fill="url(#cloudShadow)"/>
+
+  <!-- 2. 全透明背景下的 6 瓣蓬松云朵（1.15x 居中放大，纯白厚绒边 + 柔蓝灰描边） -->
+  <g transform="translate(128,128) scale(1.16) translate(-128,-128)">
+    <path d="M 124 44 C 141 44, 155 54, 159 69 C 175 63, 195 72, 200 89 C 214 96, 219 116, 210 131 C 219 146, 213 167, 197 174 C 194 191, 177 203, 160 198 C 150 212, 129 216, 114 205 C 97 215, 76 207, 72 189 C 55 186, 44 169, 49 152 C 37 139, 39 117, 52 106 C 46 89, 57 70, 74 68 C 80 51, 100 42, 124 44 Z"
+          fill="#FFFFFF" stroke="#9AB6DC" stroke-opacity="0.88" stroke-width="3.8" stroke-linejoin="round"/>
+    <path d="M 124 44 C 141 44, 155 54, 159 69 C 175 63, 195 72, 200 89 C 214 96, 219 116, 210 131 C 219 146, 213 167, 197 174 C 194 191, 177 203, 160 198 C 150 212, 129 216, 114 205 C 97 215, 76 207, 72 189 C 55 186, 44 169, 49 152 C 37 139, 39 117, 52 106 C 46 89, 57 70, 74 68 C 80 51, 100 42, 124 44 Z"
+          fill="#FFFFFF"/>
+  </g>
+
+  <!-- 3. 多层同心内缩云朵柔光 -->
+  <g transform="translate(128,128) scale(1.04) translate(-128,-128)">
+    <path d="M 124 44 C 141 44, 155 54, 159 69 C 175 63, 195 72, 200 89 C 214 96, 219 116, 210 131 C 219 146, 213 167, 197 174 C 194 191, 177 203, 160 198 C 150 212, 129 216, 114 205 C 97 215, 76 207, 72 189 C 55 186, 44 169, 49 152 C 37 139, 39 117, 52 106 C 46 89, 57 70, 74 68 C 80 51, 100 42, 124 44 Z"
+          fill="url(#cloudOuterBlue)"/>
+  </g>
+  <g transform="translate(128,128) scale(0.96) translate(-128,-128)">
+    <path d="M 124 44 C 141 44, 155 54, 159 69 C 175 63, 195 72, 200 89 C 214 96, 219 116, 210 131 C 219 146, 213 167, 197 174 C 194 191, 177 203, 160 198 C 150 212, 129 216, 114 205 C 97 215, 76 207, 72 189 C 55 186, 44 169, 49 152 C 37 139, 39 117, 52 106 C 46 89, 57 70, 74 68 C 80 51, 100 42, 124 44 Z"
+          fill="url(#cloudMidBlue)"/>
+  </g>
+  <g transform="translate(128,128) scale(0.92) translate(-128,-128)">
+    <path d="M 124 44 C 141 44, 155 54, 159 69 C 175 63, 195 72, 200 89 C 214 96, 219 116, 210 131 C 219 146, 213 167, 197 174 C 194 191, 177 203, 160 198 C 150 212, 129 216, 114 205 C 97 215, 76 207, 72 189 C 55 186, 44 169, 49 152 C 37 139, 39 117, 52 106 C 46 89, 57 70, 74 68 C 80 51, 100 42, 124 44 Z"
+          fill="url(#cloudCyanTopLeft)"/>
+    <path d="M 124 44 C 141 44, 155 54, 159 69 C 175 63, 195 72, 200 89 C 214 96, 219 116, 210 131 C 219 146, 213 167, 197 174 C 194 191, 177 203, 160 198 C 150 212, 129 216, 114 205 C 97 215, 76 207, 72 189 C 55 186, 44 169, 49 152 C 37 139, 39 117, 52 106 C 46 89, 57 70, 74 68 C 80 51, 100 42, 124 44 Z"
+          fill="url(#cloudCyanTopRight)"/>
+    <path d="M 124 44 C 141 44, 155 54, 159 69 C 175 63, 195 72, 200 89 C 214 96, 219 116, 210 131 C 219 146, 213 167, 197 174 C 194 191, 177 203, 160 198 C 150 212, 129 216, 114 205 C 97 215, 76 207, 72 189 C 55 186, 44 169, 49 152 C 37 139, 39 117, 52 106 C 46 89, 57 70, 74 68 C 80 51, 100 42, 124 44 Z"
+          fill="url(#cloudDeepBottom)"/>
+  </g>
+
+  <!-- 4. 中心圆润深海蓝指针图标（等比 1.15x 居中放大） -->
+  <circle cx="128" cy="130" r="54" fill="url(#cursorAura)"/>
+  <g transform="translate(128,128) scale(1.16) translate(-128,-128)">
+    <path d="M 101 101 C 104 97, 111 97, 117 99 L 155 114 C 164 118, 165 129, 155 134 L 140 141 C 138 142, 136 144, 135 147 L 128 164 C 123 174, 111 173, 108 163 L 97 114 C 96 108, 97 104, 101 101 Z"
+          fill="url(#cursorFill)" stroke="#0D3B8C" stroke-opacity="0.35" stroke-width="1.5" stroke-linejoin="round"/>
+  </g>
+</svg>
