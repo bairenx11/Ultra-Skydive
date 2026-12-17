@@ -99,6 +99,7 @@ class RealtimeSessionBridge:
         self._out_queue: queue.Queue[dict[str, Any]] = queue.Queue(maxsize=160)
         self._vision_enabled = True
         self._audio_primed = False
+        self._audio_sent_since_commit = False
         self._user_speaking = False
         self._last_change_mono = 0.0
         self._last_change_mad = 0.0
@@ -223,6 +224,7 @@ class RealtimeSessionBridge:
     def push_mic_pcm(self, pcm16_bytes: bytes) -> None:
         if self._stop_event.is_set() or not pcm16_bytes:
             return
+        self._audio_sent_since_commit = True
         self._enqueue(
             {
                 "type": "input_audio_buffer.append",
@@ -643,6 +645,7 @@ class RealtimeSessionBridge:
                 silence_b64 = base64.b64encode(b"\x00" * 3200).decode("ascii")
                 await ws.send(json.dumps({"type": "input_audio_buffer.append", "audio": silence_b64}))
                 await asyncio.sleep(0.05)
+                self._audio_sent_since_commit = True
                 self._audio_primed = True
                 # 会话滚动重连后立刻回填最近黑板状态与领域上下文，避免 45 帧轮换失忆
                 if self._last_blackboard_digest:
@@ -681,6 +684,7 @@ class RealtimeSessionBridge:
                     if exc and not isinstance(exc, asyncio.CancelledError) and not self._session_rotate_requested:
                         raise exc
             finally:
+                self._audio_sent_since_commit = False
                 self._audio_primed = False
                 self._ws = None
 
@@ -780,6 +784,11 @@ class RealtimeSessionBridge:
             except Exception:
                 continue
             if b64 and len(b64) < 240_000:
+                if not self._audio_sent_since_commit:
+                    silence_b64 = base64.b64encode(b"\x00" * 3200).decode("ascii")
+                    await ws.send(json.dumps({"type": "input_audio_buffer.append", "audio": silence_b64}))
+                    self._audio_sent_since_commit = True
+                    await asyncio.sleep(0.02)
                 await ws.send(json.dumps({"type": "input_image_buffer.append", "image": b64}))
                 self._last_video_push_mono = time.monotonic()
                 if seq > 0:
@@ -859,8 +868,12 @@ class RealtimeSessionBridge:
                     elif not self._speaking_brief:
                         self._intent_buffer.append(str(delta))
 
+            elif etype == "input_audio_buffer.committed":
+                self._audio_sent_since_commit = False
+
             elif etype in ("response.done", "response.cancelled"):
                 self._response_active = False
+                self._audio_sent_since_commit = False
                 if self._speaking_brief:
                     self._speaking_brief = False
                 elif self._obs_active:

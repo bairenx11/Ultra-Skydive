@@ -20,6 +20,7 @@ from PIL import Image
 from .coach_agent import normalize_app_key, should_wake_coach
 from .config import SkydiveConfig
 from .gui_agent import GuiAgent
+from .input_injector import _set_clipboard_text
 from .os_context import (
     format_os_context_line,
     get_cursor_info,
@@ -48,13 +49,13 @@ FAST_PLANNER_SYSTEM_PROMPT = """你是 Shydive Windows 桌面全能执行主机�
 
 严格只输出单行紧凑 JSON（禁止 Markdown 代码块）：
 1) 直接执行：
-{"s":"go","think":"<=45字简明核对","g":"目标<=10字","gd":false,"scr":"界面<=10字","a":"click|dclick|rclick|lpress|hover|drag|type|hotkey|scroll|launch|volume|write_txt","p":[x,y],"t":"目标<=10字"}
+{"s":"go","think":"<=45字简明核对","g":"目标<=10字","gd":false,"scr":"界面<=10字","a":"click|dclick|rclick|lpress|hover|drag|type|hotkey|scroll|launch|volume|write_txt|copy_text","p":[x,y],"t":"目标<=10字"}
 字段说明：
 - seq 可选【确定性批处理】（最多6步，内置 <5ms 步间异常弹窗熔断）：仅用于确定性连贯动作（如点输入框+输入+回车）；探索未知入口或不可逆操作严禁打包！支持 `click|dclick|rclick|hover|lpress|drag|type|hotkey|scroll|wait`。
 - drag 必填 "p":[x1,y1] 和 "p2":[x2,y2]；type 必填 "text"，可选 "enter":true,"clr":false（替换输入框旧词时直接填 "clr":true 一步清空重输）；hotkey 必填 "k":["win"]（指向性先带 "p":[x,y]）。
 - scroll 必填 "p":[x,y],"dir":"down|up|left|right","n":3（常规翻页用 n=3~4，计数/定位精调用 n=1~2 防过冲震荡）；lpress 必填 "p":[x,y],"ms":150~2000。
 - launch 必填 "app":"软件名"（内置 <5ms 优先前置唤醒已开窗口、未开再直启，目标软件不在当前前台时优先直接调用）；volume 填 "level":30 或 "dir":"up|down|mute","n":5。
-- write_txt 必填 "file":"名.txt","text":"内容" 或 "use_memo":true；memo 可选跨屏摘录。
+- write_txt 必填 "file":"名.txt","text":"内容" 或 "use_memo":true；copy_text 必填 "text":"屏幕原文"（遇到禁用鼠标选区/右键无复制的客户端或图片文字，直接看图读出原文写入系统剪贴板一步到位）；memo 可选跨屏摘录。
 - need_think 可选 bool（卡壳或复杂新局需下一拍轻思考时填 true）；call_logistics 可选 string|bool（不懂某功能/技巧时按需查【软件后勤官】）。
 
 2) 目标达成/闲聊/纯提问回答：
@@ -92,6 +93,8 @@ _ACTION_ALIAS = {
     "launch": "launch",
     "volume": "volume",
     "write_txt": "write_txt",
+    "copy_text": "copy_text",
+    "copy": "copy_text",
     "wait": "wait",
 }
 
@@ -988,6 +991,18 @@ class PlannerBrain:
                         self._log(f"[WriteTxt] 已写入 {out_path} ({len(body)}字)")
                         post_note = f"已成功将 {len(body)} 字写入桌面文件 {out_path.name} 并打开，内容已落盘；若核心主目标已达成请立刻返回 gd=true, s='done'，严禁重复写入！"
                         force_changed = True
+                elif op_type == "copy_text":
+                    copy_body = str(step_json.get("text") or "").strip()
+                    if not copy_body and memo_items:
+                        copy_body = "\n".join(memo_items)
+                    if not copy_body:
+                        action_warning = "copy_text 的 text 为空，请从截图直接读出原文填入 text"
+                    elif _set_clipboard_text(copy_body):
+                        self._log(f"[CopyText] 已写入剪贴板 ({len(copy_body)}字): {copy_body[:40]!r}")
+                        post_note = f"已成功将 {len(copy_body)} 字原文直接写入系统剪贴板；若核心目标仅是复制该内容请立刻返回 gd=true, s='done'！"
+                        force_changed = True
+                    else:
+                        action_warning = "系统剪贴板占用写入失败，请重试"
                 elif op_type == "type":
                     txt = str(step_json.get("text") or "")
                     clr = bool(step_json.get("clr", False))
@@ -2937,7 +2952,7 @@ class PlannerBrain:
                 and not exec_warning
                 and not seq_list
                 and not _is_fine_detail_goal(core_goal)
-                and op_type in ("left_click", "double_click", "right_click", "hotkey", "volume", "write_txt")
+                and op_type in ("left_click", "double_click", "hotkey", "volume", "write_txt", "copy_text")
                 and not self._is_contradictory_done_reason(think_txt)
             ):
                 fast_reason = f"已执行{t_desc or op_type}并生效"
