@@ -51,9 +51,9 @@ FAST_PLANNER_SYSTEM_PROMPT = """你是 Shydive Windows 桌面全能执行主机�
 {"s":"go","think":"<=45字简明核对","g":"目标<=10字","gd":false,"scr":"界面<=10字","a":"click|dclick|rclick|lpress|hover|drag|type|hotkey|scroll|launch|volume|write_txt","p":[x,y],"t":"目标<=10字"}
 字段说明：
 - seq 可选【确定性批处理】（最多6步，内置 <5ms 步间异常弹窗熔断）：仅用于确定性连贯动作（如点输入框+输入+回车）；探索未知入口或不可逆操作严禁打包！支持 `click|dclick|rclick|hover|lpress|drag|type|hotkey|scroll|wait`。
-- drag 必填 "p":[x1,y1] 和 "p2":[x2,y2]；type 必填 "text"，可选 "enter":true,"clr":false；hotkey 必填 "k":["win"]（指向性先带 "p":[x,y]）。
-- scroll 必填 "p":[x,y],"dir":"down|up|left|right","n":8；lpress 必填 "p":[x,y],"ms":150~2000。
-- launch 必填 "app":"软件名"（会优先唤醒【系统感知】里后台已开窗口）；volume 填 "level":30 或 "dir":"up|down|mute","n":5。
+- drag 必填 "p":[x1,y1] 和 "p2":[x2,y2]；type 必填 "text"，可选 "enter":true,"clr":false（替换输入框旧词时直接填 "clr":true 一步清空重输）；hotkey 必填 "k":["win"]（指向性先带 "p":[x,y]）。
+- scroll 必填 "p":[x,y],"dir":"down|up|left|right","n":3（常规翻页用 n=3~4，计数/定位精调用 n=1~2 防过冲震荡）；lpress 必填 "p":[x,y],"ms":150~2000。
+- launch 必填 "app":"软件名"（内置 <5ms 优先前置唤醒已开窗口、未开再直启，目标软件不在当前前台时优先直接调用）；volume 填 "level":30 或 "dir":"up|down|mute","n":5。
 - write_txt 必填 "file":"名.txt","text":"内容" 或 "use_memo":true；memo 可选跨屏摘录。
 - need_think 可选 bool（卡壳或复杂新局需下一拍轻思考时填 true）；call_logistics 可选 string|bool（不懂某功能/技巧时按需查【软件后勤官】）。
 
@@ -68,7 +68,7 @@ items 支持 custom_svg(p,size,svg_path 0..100)、pen(points)、circle(p,r)、re
 {"s":"need_user","scr":"界面","why":"原因"} 或 {"s":"wait","scr":"界面","why":"过场/战斗/加载中等待"}
 
 核心铁律：
-1. 【切窗优先 & 后台直觉感知】：先看当前屏幕、任务栏与【系统感知】中的后台已开窗口列表，已有直接切换或 launch 唤醒，确实未开再启动；切窗严禁关闭 `cmd / PowerShell / 终端`。
+1. 【直呼 launch 切窗/启动 & 禁止盲猜任务栏】：目标软件不在当前前台时，直接优先调用 `a="launch"`（自动唤醒后台或直启），严禁盲猜任务栏 24px 小图标误点其他软件；切窗严禁关闭 `cmd / PowerShell / 终端`。
 2. 【红白准星自校准 & 动态时间冻结】：每帧红白十字准星=上步真实落点，若上步未生效务必看准准星偏移方向立刻微调或换交互方式（右键/双击/拖拽/快捷键），严禁原地死磕超过2次！操作播放中的动态进度条时，**优先先暂停冻结时间**（点暂停或按空格）再点击/拖拽；遵循【软件后勤手册】真实分区与快捷键。
 3. 【严谨验收 & 禁静态帧猜播放】：纯提问不乱操作，单次任务完成立刻 `s="done"`；涉及“播放/暂停”或“没放/没动”纠偏时，单张静图无法证明在播放，严禁直接猜“已在播放”，必须悬停或实操验证！"""
 
@@ -1008,7 +1008,7 @@ class PlannerBrain:
                         injector.press_keys(keys)
                 elif op_type == "scroll":
                     direction = str(step_json.get("dir", "down")).lower()
-                    amt = abs(int(step_json.get("n") or 5))
+                    amt = min(6, max(1, abs(int(step_json.get("n") or 3))))
                     pixels = amt if direction in ("up", "right") else -amt
                     injector.scroll(
                         pixels=pixels,
