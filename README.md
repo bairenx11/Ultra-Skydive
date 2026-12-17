@@ -1,6 +1,6 @@
-# Shydive
+# Ultra-Skydive
 
-**OpenAI Skydive 开源复刻尝试** — 纯语音实时桌面操控 Agent（Windows CUA / GUI Agent）
+**Open-source alternative to OpenAI Skydive for Windows** — 纯语音实时桌面操控 Agent（Windows 原生可用 · CUA / GUI Agent）
 
 > 看完 GPT 的 **Skydive** 演示直接震惊瘫坐，实在手痒想复刻一个能真正摆脱双手操控电脑的小东西。  
 > 条件有限就不去魔改模型层了，纯粹从**工程控制论**的角度出发，手里有什么现成模型就用什么模型。
@@ -56,8 +56,8 @@ flowchart LR
 1. **准备环境**（Windows 10 / 11 + Python 3.10+）
 
 ```bash
-git clone https://github.com/<你的用户名>/Shydive.git
-cd Shydive
+git clone https://github.com/bairenx11/Ultra-Skydive.git
+cd Ultra-Skydive
 pip install -r requirements.txt
 ```
 
