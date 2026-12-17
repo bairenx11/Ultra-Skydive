@@ -1,5 +1,7 @@
 # Ultra-Skydive
 
+**简体中文** | [English](README_EN.md)
+
 **Open-source alternative to OpenAI Skydive for Windows** — 纯语音实时桌面操控 Agent（Windows 原生可用 · CUA / GUI Agent）
 
 > 看完 GPT 的 **Skydive** 演示直接震惊瘫坐，实在手痒想复刻一个能真正摆脱双手操控电脑的小东西。  
